@@ -3,27 +3,374 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Page</title>
+  <title>Vihreä Viikko — Weekly Vegetarian Shopping Lists</title>
   <style>
+    :root {
+      --green: #2f7a3f;
+      --green-dark: #235c30;
+      --green-light: #e8f3ea;
+      --leaf: #6fbf73;
+      --ink: #1d2421;
+      --muted: #5c6b60;
+      --bg: #f6f8f4;
+      --card: #ffffff;
+      --border: #e1e8df;
+      --prisma: #00963f;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #fafafa;
-      color: #222;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    main {
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--green-dark);
+    }
+    .logo .mark {
+      width: 34px;
+      height: 34px;
+      background: var(--green);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    nav { display: flex; gap: 28px; align-items: center; }
+    nav a { color: var(--muted); font-size: 15px; font-weight: 500; }
+    nav a:hover { color: var(--green-dark); }
+    .btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .btn:hover { background: var(--green-dark); }
+    .btn.ghost {
+      background: transparent;
+      color: var(--green-dark);
+      border: 1px solid var(--border);
+    }
+    .btn.ghost:hover { background: var(--green-light); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 48px;
+      align-items: center;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 64px 32px 48px;
+    }
+    .hero .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: 46px;
+      line-height: 1.1;
+      margin: 0 0 18px;
+      letter-spacing: -1px;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p.lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 480px;
+    }
+    .cta-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .trust {
+      display: flex;
+      gap: 22px;
+      margin-top: 28px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .trust strong { color: var(--ink); display: block; font-size: 20px; }
+
+    /* Shopping list card */
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(35,92,48,.10);
+      overflow: hidden;
+    }
+    .list-head {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #fff;
+      padding: 20px 24px;
+    }
+    .list-head .week { font-size: 13px; opacity: .85; }
+    .list-head h3 { margin: 4px 0 0; font-size: 20px; }
+    .list-head .meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 13px;
+      opacity: .92;
+    }
+    .store-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.18);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .list-body { padding: 8px 24px 16px; }
+    .cat {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 16px 0 6px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0f3ee;
+      font-size: 15px;
+    }
+    .item:last-child { border-bottom: none; }
+    .check {
+      width: 20px; height: 20px;
+      border: 2px solid var(--leaf);
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .item.done .check { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+    .item.done .name { color: var(--muted); text-decoration: line-through; }
+    .item .name { flex: 1; }
+    .item .qty { color: var(--muted); font-size: 14px; }
+    .list-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: #fbfdfa;
+    }
+    .total { font-weight: 700; }
+    .total small { font-weight: 400; color: var(--muted); }
+
+    /* How it works */
+    .section { max-width: 1140px; margin: 0 auto; padding: 56px 32px; }
+    .section h2 {
       text-align: center;
+      font-size: 30px;
+      margin: 0 0 8px;
+      letter-spacing: -.5px;
+    }
+    .section .sub {
+      text-align: center;
+      color: var(--muted);
+      margin: 0 auto 40px;
+      max-width: 520px;
+    }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    .step .num {
+      width: 40px; height: 40px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+    .step h4 { margin: 0 0 6px; font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Footer */
+    footer {
+      background: var(--green-dark);
+      color: #cfe3d3;
+      text-align: center;
+      padding: 28px 32px;
+      font-size: 14px;
+    }
+    footer a { color: #fff; font-weight: 600; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .steps { grid-template-columns: 1fr; }
+      nav { display: none; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Demo Page</h1>
-    <p>This is a blank demo page. Start building here.</p>
-  </main>
+  <header>
+    <div class="logo">
+      <span class="mark">🥗</span>
+      Vihreä&nbsp;Viikko
+    </div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#">Recipes</a>
+      <a href="#">Pricing</a>
+      <a href="#">Log in</a>
+    </nav>
+    <button class="btn">Get my list</button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="pill">🌱 Vegetarian &amp; vegan · family-friendly</span>
+      <h1>A healthy <span>weekly shopping list</span>, ready every Sunday.</h1>
+      <p class="lead">
+        Tell us your family size and preferences. We plan balanced, plant-based
+        meals for the week and turn them into one clear list you can shop
+        straight from Prisma.
+      </p>
+      <div class="cta-row">
+        <button class="btn">Build this week's list →</button>
+        <button class="btn ghost">See a sample week</button>
+      </div>
+      <div class="trust">
+        <div><strong>7</strong> dinners planned</div>
+        <div><strong>100%</strong> plant-based</div>
+        <div><strong>~5&nbsp;min</strong> to shop</div>
+      </div>
+    </div>
+
+    <div class="list-card">
+      <div class="list-head">
+        <div class="week">Week 24 · 9–15 June · Family of 4</div>
+        <h3>Your shopping list</h3>
+        <div class="meta">
+          <span class="store-tag">🛒 Prisma</span>
+          <span>23 items</span>
+          <span>5 dinners + breakfasts</span>
+        </div>
+      </div>
+      <div class="list-body">
+        <div class="cat">Fruit &amp; vegetables</div>
+        <div class="item done">
+          <span class="check">✓</span>
+          <span class="name">Broccoli</span>
+          <span class="qty">2 pcs</span>
+        </div>
+        <div class="item done">
+          <span class="check">✓</span>
+          <span class="name">Sweet potato</span>
+          <span class="qty">1 kg</span>
+        </div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Spinach, fresh</span>
+          <span class="qty">200 g</span>
+        </div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Cherry tomatoes</span>
+          <span class="qty">2 boxes</span>
+        </div>
+
+        <div class="cat">Protein &amp; pantry</div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Red lentils</span>
+          <span class="qty">500 g</span>
+        </div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Firm tofu</span>
+          <span class="qty">2 packs</span>
+        </div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Chickpeas, canned</span>
+          <span class="qty">2 cans</span>
+        </div>
+
+        <div class="cat">Dairy alternatives</div>
+        <div class="item">
+          <span class="check"></span>
+          <span class="name">Oat milk</span>
+          <span class="qty">2 L</span>
+        </div>
+      </div>
+      <div class="list-foot">
+        <span class="total">~ 58 € <small>estimated</small></span>
+        <button class="btn">Order from Prisma</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>Three steps to a healthier week</h2>
+    <p class="sub">No meal planning, no last-minute decisions. Just a list that fits your family.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>Set your preferences</h4>
+        <p>Family size, vegetarian or fully vegan, allergies and the foods you'd rather skip.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>Get your weekly plan</h4>
+        <p>Balanced meals built around vegetables, legumes and whole grains — automatically.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>Shop from Prisma</h4>
+        <p>One tidy list, sorted by aisle, with prices estimated and ready to order.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Vihreä Viikko · Healthy plant-based weeks for busy families ·
+    <a href="#">Start free</a>
+  </footer>
 </body>
 </html>
